@@ -9,6 +9,7 @@ type Props = {
   accept?: string
   multiple?: boolean
   setImages: Dispatch<SetStateAction<string[]>>
+  onFileUploaded?: (file: File, url: string) => void
 }
 
 function getFileName(value: string) {
@@ -24,6 +25,7 @@ export function ImageUpload({
   accept,
   multiple = true,
   setImages,
+  onFileUploaded,
 }: Props) {
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -63,6 +65,7 @@ export function ImageUpload({
           throw new Error("Upload sem retorno de url.")
         }
 
+        onFileUploaded?.(file, data.url)
         setImages((prev) => multiple ? [...prev, data.url] : [data.url])
       }
     } catch {

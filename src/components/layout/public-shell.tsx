@@ -3,6 +3,7 @@
 import Footer from "@/components/footer"
 import Header from "@/components/header"
 import { PwaInstallButton } from "@/components/pwa-install-button"
+import { ParishContactSection } from "@/components/site/parish-contact-bar"
 import { usePathname } from "next/navigation"
 
 export function PublicShell({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
     <>
       <Header />
       <main className="pt-16">{children}</main>
+      {pathname === "/" && <ParishContactSection />}
       <Footer />
       <PwaInstallButton />
       <a

@@ -12,6 +12,7 @@ const navigationItems = [
   { href: "/noticias", label: "Notícias" },
   { href: "/liturgia", label: "Liturgia" },
   { href: "/pastorais", label: "Pastorais" },
+  { href: "/biblioteca", label: "Biblioteca" },
   { href: "/prestacao-contas", label: "Prestação de Contas" },
   { href: "/agendamentos", label: "Agendamentos" },
 ]
