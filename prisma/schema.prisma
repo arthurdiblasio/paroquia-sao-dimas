@@ -131,12 +131,54 @@ model ParishPriest {
   name      String
   birthDate DateTime
   birthCity String
+  birthState String?
   photoUrl  String?
   startDate DateTime
   endDate   DateTime?
   deathDate DateTime?
+  termStartYear Int?
+  termEndYear Int?
+  isCurrent Boolean @default(false)
+  achievements String?
+
+  timeline  ParishPriestTimeline[]
 
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ParishPriestTimeline {
+  id         String @id @default(uuid())
+  priestId   String
+  priest     ParishPriest @relation(fields: [priestId], references: [id], onDelete: Cascade)
+  startYear  Int
+  endYear    Int?
+  parishName String
+  city       String
+  state      String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([priestId])
+}
+
+model ChurchHistoryEvent {
+  id          String   @id @default(uuid())
+  year        Int
+  title       String
+  description String?
+  photos      String[] @default([])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([year])
+}
+
+model ChurchHistoryAbout {
+  id        String   @id
+  content   String   @default("")
   updatedAt DateTime @updatedAt
 }
 

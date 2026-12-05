@@ -1,6 +1,6 @@
 "use client"
 
-import { SetStateAction, useState } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
@@ -11,10 +11,13 @@ type PriestFormValues = {
   name: string
   birthDate: string
   birthCity: string
+  birthState: string
   photoUrl: string
-  startDate: string
-  endDate: string
+  startYear: string
+  endYear: string
+  isCurrent: boolean
   deathDate: string
+  achievements: string
 }
 
 type Props = {
@@ -26,10 +29,13 @@ const defaultValues: PriestFormValues = {
   name: "",
   birthDate: "",
   birthCity: "",
+  birthState: "",
   photoUrl: "",
-  startDate: "",
-  endDate: "",
+  startYear: "",
+  endYear: "",
+  isCurrent: false,
   deathDate: "",
+  achievements: "",
 }
 
 function getDateInputValue(date: Date) {
@@ -47,48 +53,43 @@ function getPastMaxDate() {
   return getDateInputValue(yesterday)
 }
 
-function getNextDateInputValue(value: string) {
-  if (!value) {
-    return undefined
+function validatePriest(values: PriestFormValues) {
+  const currentYear = new Date().getFullYear()
+
+  if (!values.name.trim() || !values.birthDate || !values.birthCity.trim() || !values.birthState.trim() || !values.startYear) {
+    return "Preencha o nome, nascimento, cidade e estado ou país de nascimento, e ano inicial da gestão."
   }
 
-  const date = new Date(`${value}T00:00:00`)
-
-  if (Number.isNaN(date.getTime())) {
-    return undefined
+  if (values.birthDate >= getDateInputValue(new Date())) {
+    return "A data de nascimento precisa ser anterior a hoje."
   }
 
-  date.setDate(date.getDate() + 1)
+  const startYear = Number(values.startYear)
+  const endYear = values.endYear ? Number(values.endYear) : null
+  const birthYear = Number(values.birthDate.slice(0, 4))
 
-  return getDateInputValue(date)
-}
-
-function validatePriestDates({
-  birthDate,
-  startDate,
-  endDate,
-  deathDate,
-}: Pick<PriestFormValues, "birthDate" | "startDate" | "endDate" | "deathDate">) {
-  const today = getDateInputValue(new Date())
-  const filledDates = [
-    { value: birthDate, label: "A data de nascimento" },
-    { value: startDate, label: "A data de inicio na paroquia" },
-    { value: endDate, label: "A data de termino" },
-    { value: deathDate, label: "A data de falecimento" },
-  ].filter((item) => item.value)
-
-  const futureOrTodayDate = filledDates.find((item) => item.value >= today)
-
-  if (futureOrTodayDate) {
-    return `${futureOrTodayDate.label} precisa ser menor que hoje.`
+  if (!Number.isInteger(startYear) || startYear < 1900 || startYear > currentYear) {
+    return "Informe um ano inicial válido para a gestão."
   }
 
-  if (birthDate && startDate && startDate <= birthDate) {
-    return "A data de inicio na paroquia precisa ser maior que a data de nascimento."
+  if (startYear <= birthYear) {
+    return "O início da gestão precisa ser posterior ao ano de nascimento."
   }
 
-  if (endDate && startDate && endDate <= startDate) {
-    return "A data de termino precisa ser maior que a data de inicio na paroquia."
+  if (values.isCurrent && values.endYear) {
+    return "Remova o ano final ou desmarque a opção de gestão vigente."
+  }
+
+  if (!values.isCurrent && (!endYear || !Number.isInteger(endYear))) {
+    return "Informe o ano final ou marque que a gestão ainda está vigente."
+  }
+
+  if (endYear !== null && (endYear < startYear || endYear > currentYear)) {
+    return "O ano final deve ser igual ou posterior ao ano inicial e não pode ser futuro."
+  }
+
+  if (values.deathDate && values.deathDate >= getDateInputValue(new Date())) {
+    return "A data de falecimento precisa ser anterior a hoje."
   }
 
   return null
@@ -96,37 +97,28 @@ function validatePriestDates({
 
 export function PriestForm({ mode, initialValues = defaultValues }: Props) {
   const router = useRouter()
-  const [name, setName] = useState(initialValues.name)
-  const [birthDate, setBirthDate] = useState(initialValues.birthDate)
-  const [birthCity, setBirthCity] = useState(initialValues.birthCity)
-  const [photoUrl, setPhotoUrl] = useState(initialValues.photoUrl)
-  const [startDate, setStartDate] = useState(initialValues.startDate)
-  const [endDate, setEndDate] = useState(initialValues.endDate)
-  const [deathDate, setDeathDate] = useState(initialValues.deathDate)
+  const [values, setValues] = useState(initialValues)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const pastMaxDate = getPastMaxDate()
-  const startMinDate = getNextDateInputValue(birthDate)
-  const endMinDate = getNextDateInputValue(startDate)
+  const currentYear = new Date().getFullYear()
 
-  function handlePhotoChange(action: SetStateAction<string[]>) {
+  function updateField<K extends keyof PriestFormValues>(field: K, value: PriestFormValues[K]) {
+    setValues((current) => ({ ...current, [field]: value }))
+  }
+
+  function handlePhotoChange(action: React.SetStateAction<string[]>) {
     const nextImages = typeof action === "function"
-      ? action(photoUrl ? [photoUrl] : [])
+      ? action(values.photoUrl ? [values.photoUrl] : [])
       : action
 
-    setPhotoUrl(nextImages[0] ?? "")
+    updateField("photoUrl", nextImages[0] ?? "")
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const validationMessage = validatePriestDates({
-      birthDate,
-      startDate,
-      endDate,
-      deathDate,
-    })
-
+    const validationMessage = validatePriest(values)
     if (validationMessage) {
       setErrorMessage(validationMessage)
       return
@@ -135,32 +127,37 @@ export function PriestForm({ mode, initialValues = defaultValues }: Props) {
     setIsSubmitting(true)
     setErrorMessage("")
 
-    const response = await fetch("/api/padres", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        name,
-        birthDate,
-        birthCity,
-        photoUrl: photoUrl.trim() || null,
-        startDate,
-        endDate: endDate.trim() || null,
-        deathDate: deathDate.trim() || null,
-      }),
-    })
+    try {
+      const response = await fetch("/api/padres", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: values.name.trim(),
+          birthDate: values.birthDate,
+          birthCity: values.birthCity.trim(),
+          birthState: values.birthState.trim(),
+          photoUrl: values.photoUrl.trim() || null,
+          startYear: Number(values.startYear),
+          endYear: values.isCurrent ? null : Number(values.endYear),
+          isCurrent: values.isCurrent,
+          deathDate: values.deathDate || null,
+          achievements: values.achievements.trim(),
+        }),
+      })
 
-    setIsSubmitting(false)
+      if (!response.ok) {
+        const data = await response.json().catch(() => null)
+        setErrorMessage(data?.error ?? "Não foi possível salvar o pároco.")
+        return
+      }
 
-    if (!response.ok) {
-      const data = await response.json().catch(() => null)
-      setErrorMessage(data?.error ?? "Nao foi possivel salvar o paroco.")
-      return
+      router.push("/admin/padres")
+      router.refresh()
+    } catch {
+      setErrorMessage("Não foi possível conectar ao servidor. Tente novamente.")
+    } finally {
+      setIsSubmitting(false)
     }
-
-    router.push("/admin/padres")
-    router.refresh()
   }
 
   return (
@@ -170,36 +167,49 @@ export function PriestForm({ mode, initialValues = defaultValues }: Props) {
           {mode === "create" ? "Cadastrar pároco" : "Editar pároco"}
         </h1>
         <p className="mt-2 text-sm text-gray-600">
-          Registre o histórico de padres que passaram pela paróquia.
+          Registre a biografia, o período de gestão e os principais feitos do pároco.
         </p>
       </div>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-gray-700">Nome</span>
+        <span className="mb-2 block text-sm font-medium text-gray-700">Nome completo *</span>
         <Input
+          required
           placeholder="Nome completo"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
+          value={values.name}
+          onChange={(event) => updateField("name", event.target.value)}
         />
       </label>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-gray-700">Data de nascimento</span>
+          <span className="mb-2 block text-sm font-medium text-gray-700">Data de nascimento *</span>
           <Input
             type="date"
+            required
             max={pastMaxDate}
-            value={birthDate}
-            onChange={(event) => setBirthDate(event.target.value)}
+            value={values.birthDate}
+            onChange={(event) => updateField("birthDate", event.target.value)}
           />
         </label>
 
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-gray-700">Cidade de nascimento</span>
+          <span className="mb-2 block text-sm font-medium text-gray-700">Cidade onde nasceu *</span>
           <Input
+            required
             placeholder="Cidade"
-            value={birthCity}
-            onChange={(event) => setBirthCity(event.target.value)}
+            value={values.birthCity}
+            onChange={(event) => updateField("birthCity", event.target.value)}
+          />
+        </label>
+
+        <label className="block">
+          <span className="mb-2 block text-sm font-medium text-gray-700">Estado ou país de nascimento *</span>
+          <Input
+            required
+            placeholder="MG, RJ, Holanda..."
+            value={values.birthState}
+            onChange={(event) => updateField("birthState", event.target.value)}
           />
         </label>
       </div>
@@ -207,49 +217,94 @@ export function PriestForm({ mode, initialValues = defaultValues }: Props) {
       <label className="block">
         <span className="mb-2 block text-sm font-medium text-gray-700">Foto</span>
         <ImageUpload
-          images={photoUrl ? [photoUrl] : []}
+          images={values.photoUrl ? [values.photoUrl] : []}
           fileType="image"
           multiple={false}
           setImages={handlePhotoChange}
         />
       </label>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium text-gray-700">Início na paróquia</span>
-          <Input
-            type="date"
-            min={startMinDate}
-            max={pastMaxDate}
-            value={startDate}
-            onChange={(event) => setStartDate(event.target.value)}
-          />
-        </label>
+      <section className="space-y-4 rounded-xl border border-gray-200 bg-gray-50/60 p-4 sm:p-5">
+        <div>
+          <h2 className="text-base font-semibold text-gray-900">Período de gestão</h2>
+          <p className="mt-1 text-sm text-gray-600">Informe os anos em que esteve à frente da paróquia.</p>
+        </div>
 
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium text-gray-700">Término do período</span>
-          <Input
-            type="date"
-            min={endMinDate}
-            max={pastMaxDate}
-            value={endDate}
-            onChange={(event) => setEndDate(event.target.value)}
-          />
-        </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-2 block text-sm font-medium text-gray-700">Ano inicial *</span>
+            <Input
+              type="number"
+              required
+              min={1900}
+              max={currentYear}
+              placeholder="Ex.: 2022"
+              value={values.startYear}
+              onChange={(event) => updateField("startYear", event.target.value)}
+            />
+          </label>
 
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium text-gray-700">Data de falecimento</span>
-          <Input
-            type="date"
-            max={pastMaxDate}
-            value={deathDate}
-            onChange={(event) => setDeathDate(event.target.value)}
+          <label className="block">
+            <span className="mb-2 block text-sm font-medium text-gray-700">Ano final</span>
+            <Input
+              type="number"
+              min={values.startYear ? Number(values.startYear) : 1900}
+              max={currentYear}
+              disabled={values.isCurrent}
+              required={!values.isCurrent}
+              placeholder={values.isCurrent ? "Gestão vigente" : "Ex.: 2024"}
+              value={values.endYear}
+              onChange={(event) => updateField("endYear", event.target.value)}
+            />
+          </label>
+        </div>
+
+        <label className="flex items-start gap-3 rounded-lg bg-white p-3 text-sm text-gray-700 ring-1 ring-gray-200">
+          <input
+            type="checkbox"
+            checked={values.isCurrent}
+            onChange={(event) => {
+              updateField("isCurrent", event.target.checked)
+              if (event.target.checked) updateField("endYear", "")
+            }}
+            className="mt-0.5 h-4 w-4 rounded border-gray-300 accent-[#092070]"
           />
+          <span>
+            <span className="block font-medium">Esta gestão ainda está vigente</span>
+            <span className="mt-0.5 block text-xs text-gray-500">
+              Marque esta opção para identificar o pároco atual.
+            </span>
+          </span>
         </label>
-      </div>
+      </section>
+
+      <label className="block">
+        <span className="mb-2 block text-sm font-medium text-gray-700">Principais feitos na paróquia</span>
+        <textarea
+          rows={9}
+          maxLength={20000}
+          placeholder={"Descreva as realizações do pároco.\n\nSepare os assuntos em parágrafos para facilitar a leitura."}
+          value={values.achievements}
+          onChange={(event) => updateField("achievements", event.target.value)}
+          className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm leading-7 text-gray-700 shadow-sm outline-none transition focus:border-[#092070] focus:ring-2 focus:ring-[#092070]/10"
+        />
+        <span className="mt-1 block text-right text-xs text-gray-400">
+          {values.achievements.length}/20.000 caracteres
+        </span>
+      </label>
+
+      <label className="block">
+        <span className="mb-2 block text-sm font-medium text-gray-700">Data de falecimento</span>
+        <Input
+          type="date"
+          max={pastMaxDate}
+          value={values.deathDate}
+          onChange={(event) => updateField("deathDate", event.target.value)}
+        />
+      </label>
 
       {errorMessage && (
-        <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {errorMessage}
         </p>
       )}

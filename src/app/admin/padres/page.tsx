@@ -8,10 +8,15 @@ type PriestItem = {
   name: string
   birthDate: string
   birthCity: string
+  birthState: string | null
   photoUrl: string | null
   startDate: string
   endDate: string | null
   deathDate: string | null
+  termStartYear: number | null
+  termEndYear: number | null
+  isCurrent: boolean
+  achievements: string | null
 }
 
 export default async function PriestsPage() {

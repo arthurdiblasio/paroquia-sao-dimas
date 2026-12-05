@@ -17,9 +17,10 @@ const navigationItems = [
 ]
 
 const churchMenuItems = [
-  { href: "/igrejas", label: "Igrejas" },
+  { href: "/igrejas", label: "Comunidades" },
   { href: "/missas", label: "Missas" },
   { href: "/igrejas/parocos", label: "Párocos" },
+  { href: "/historia", label: "História da Paróquia" },
 ]
 
 export default function Header() {
@@ -63,7 +64,7 @@ export default function Header() {
                 type="button"
                 className={`flex items-center gap-1 whitespace-nowrap transition hover:text-secondary ${isChurchMenuActive ? "text-secondary" : "text-white"}`}
               >
-                Igrejas
+                A Paróquia
                 <ChevronDown size={16} />
               </button>
 

@@ -1,143 +1,130 @@
 import { prisma } from "lib/prisma";
 
 type CreatePriestBody = {
-  name: string;
-  birthDate: string;
-  birthCity: string;
-  photoUrl?: string | null;
-  startDate: string;
-  endDate?: string | null;
-  deathDate?: string | null;
+  name?: unknown;
+  birthDate?: unknown;
+  birthCity?: unknown;
+  birthState?: unknown;
+  photoUrl?: unknown;
+  startYear?: unknown;
+  endYear?: unknown;
+  isCurrent?: unknown;
+  deathDate?: unknown;
+  achievements?: unknown;
 };
 
-function normalizeString(value?: string | null) {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : null;
+function normalizeString(value: unknown) {
+  return typeof value === "string" ? value.trim() || null : null;
 }
 
-function getDateInputValue(date: Date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
-
-function parseDate(value?: string | null) {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+function parseDate(value: unknown) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return null;
   }
 
   const date = new Date(`${value}T00:00:00.000Z`);
-  return isNaN(date.getTime()) ? null : date;
-}
-
-function validatePriestDates({
-  birthDate,
-  startDate,
-  endDate,
-  deathDate,
-}: Pick<
-  CreatePriestBody,
-  "birthDate" | "startDate" | "endDate" | "deathDate"
->) {
-  const today = getDateInputValue(new Date());
-  const filledDates = [
-    { value: birthDate, label: "A data de nascimento" },
-    { value: startDate, label: "A data de inicio na paroquia" },
-    { value: endDate, label: "A data de termino" },
-    { value: deathDate, label: "A data de falecimento" },
-  ].filter((item): item is { value: string; label: string } =>
-    Boolean(item.value),
-  );
-
-  const invalidDate = filledDates.find((item) => !parseDate(item.value));
-
-  if (invalidDate) {
-    return `${invalidDate.label} esta invalida.`;
-  }
-
-  const futureOrTodayDate = filledDates.find((item) => item.value >= today);
-
-  if (futureOrTodayDate) {
-    return `${futureOrTodayDate.label} precisa ser menor que hoje.`;
-  }
-
-  if (startDate <= birthDate) {
-    return "A data de inicio na paroquia precisa ser maior que a data de nascimento.";
-  }
-
-  if (endDate && endDate <= startDate) {
-    return "A data de termino precisa ser maior que a data de inicio na paroquia.";
-  }
-
-  return null;
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+    ? date
+    : null;
 }
 
 export async function GET() {
   const priests = await prisma.parishPriest.findMany({
-    orderBy: {
-      startDate: "desc",
-    },
+    orderBy: [{ termStartYear: "desc" }, { startDate: "desc" }],
   });
 
   return Response.json(priests);
 }
 
 export async function POST(req: Request) {
-  const body = (await req.json()) as CreatePriestBody;
+  const body: unknown = await req.json();
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return Response.json({ error: "Os dados do pároco são inválidos." }, { status: 400 });
+  }
 
-  console.log("Photo URL received:", body.photoUrl);
+  const data = body as CreatePriestBody;
+  const name = normalizeString(data.name);
+  const birthCity = normalizeString(data.birthCity);
+  const birthState = normalizeString(data.birthState);
+  const photoUrl = normalizeString(data.photoUrl);
+  const achievements = normalizeString(data.achievements);
+  const birthDate = parseDate(data.birthDate);
+  const deathDate = data.deathDate ? parseDate(data.deathDate) : null;
+  const startYear = Number(data.startYear);
+  const endYear = data.endYear === null || data.endYear === undefined || data.endYear === ""
+    ? null
+    : Number(data.endYear);
+  const isCurrent = data.isCurrent === true;
+  const currentYear = new Date().getFullYear();
 
-  if (!body.name || !body.birthDate || !body.birthCity || !body.startDate) {
-    return new Response(
-      JSON.stringify({ error: "Campos obrigatórios ausentes." }),
-      {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      },
+  if (!name || !birthCity || !birthState || !birthDate || !Number.isInteger(startYear)) {
+    return Response.json(
+      { error: "Informe nome, data, cidade e estado ou país de nascimento, e ano inicial da gestão." },
+      { status: 400 },
     );
   }
 
-  const birthDate = parseDate(body.birthDate);
-  const startDate = parseDate(body.startDate);
-  const endDateValue = normalizeString(body.endDate);
-  const deathDateValue = normalizeString(body.deathDate);
-  const endDate = parseDate(endDateValue);
-  const deathDate = parseDate(deathDateValue);
-
-  if (!birthDate || !startDate) {
-    return new Response(JSON.stringify({ error: "Datas inválidas." }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+  if (data.deathDate && !deathDate) {
+    return Response.json({ error: "A data de falecimento é inválida." }, { status: 400 });
   }
 
-  const validationMessage = validatePriestDates({
-    birthDate: body.birthDate,
-    startDate: body.startDate,
-    endDate: endDateValue,
-    deathDate: deathDateValue,
-  });
-
-  if (validationMessage) {
-    return new Response(JSON.stringify({ error: validationMessage }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+  const today = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`);
+  if (birthDate >= today) {
+    return Response.json({ error: "A data de nascimento precisa ser anterior a hoje." }, { status: 400 });
   }
 
+  if (deathDate && deathDate >= today) {
+    return Response.json({ error: "A data de falecimento precisa ser anterior a hoje." }, { status: 400 });
+  }
+
+  if (startYear < 1900 || startYear > currentYear || startYear <= birthDate.getUTCFullYear()) {
+    return Response.json({ error: "O ano inicial da gestão é inválido." }, { status: 400 });
+  }
+
+  if (isCurrent && endYear !== null) {
+    return Response.json(
+      { error: "Uma gestão vigente não pode ter ano final." },
+      { status: 400 },
+    );
+  }
+
+  if (!isCurrent && (!Number.isInteger(endYear) || endYear! < startYear || endYear! > currentYear)) {
+    return Response.json(
+      { error: "Informe um ano final válido ou marque a gestão como vigente." },
+      { status: 400 },
+    );
+  }
+
+  if (typeof data.achievements !== "undefined" && typeof data.achievements !== "string") {
+    return Response.json({ error: "O texto dos feitos é inválido." }, { status: 400 });
+  }
+
+  if (achievements && achievements.length > 20000) {
+    return Response.json({ error: "Os feitos devem ter no máximo 20.000 caracteres." }, { status: 400 });
+  }
+
+  if (photoUrl && !/^https?:\/\//i.test(photoUrl)) {
+    return Response.json({ error: "O endereço da foto é inválido." }, { status: 400 });
+  }
+
+  const startDate = new Date(Date.UTC(startYear, 0, 1));
+  const endDate = endYear === null ? null : new Date(Date.UTC(endYear, 11, 31));
   const priest = await prisma.parishPriest.create({
     data: {
-      name: body.name,
+      name,
       birthDate,
-      birthCity: body.birthCity,
-      photoUrl: normalizeString(body.photoUrl),
+      birthCity,
+      birthState,
+      photoUrl,
       startDate,
       endDate,
       deathDate,
+      termStartYear: startYear,
+      termEndYear: endYear,
+      isCurrent,
+      achievements,
     },
   });
 
-  return Response.json(priest);
+  return Response.json(priest, { status: 201 });
 }

@@ -5,10 +5,15 @@ type PriestRow = {
   name: string
   birthDate: Date
   birthCity: string
+  birthState: string | null
   photoUrl: string | null
   startDate: Date
   endDate: Date | null
   deathDate: Date | null
+  termStartYear: number | null
+  termEndYear: number | null
+  isCurrent: boolean
+  achievements: string | null
 }
 
 type Props = {
@@ -59,13 +64,17 @@ export function PriestsTable({ priests }: Props) {
             </td>
 
             <td className="p-4 text-gray-600">{formatDate(priest.birthDate)}</td>
-            <td className="p-4 text-gray-600">{priest.birthCity}</td>
             <td className="p-4 text-gray-600">
-              {formatDate(priest.startDate)}
-              {priest.endDate ? ` – ${formatDate(priest.endDate)}` : " até hoje"}
+              {priest.birthCity}{priest.birthState ? `, ${priest.birthState}` : ""}
             </td>
             <td className="p-4 text-gray-600">
-              {priest.deathDate ? formatDate(priest.deathDate) : "Ainda vivo"}
+              {priest.termStartYear ?? priest.startDate.getFullYear()}
+              {priest.isCurrent
+                ? " – Atual"
+                : ` – ${priest.termEndYear ?? priest.endDate?.getFullYear() ?? "não informado"}`}
+            </td>
+            <td className="p-4 text-gray-600">
+              {priest.deathDate ? formatDate(priest.deathDate) : "—"}
             </td>
           </tr>
         ))}

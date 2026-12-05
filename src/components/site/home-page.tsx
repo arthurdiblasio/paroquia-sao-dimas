@@ -511,7 +511,7 @@ export async function HomePage() {
               key={church.id}
               className="overflow-hidden rounded-[1.75rem] bg-white shadow-[0_24px_60px_-32px_rgba(15,23,42,0.28)] ring-1 ring-slate-200/70"
             >
-              <div className="h-52 overflow-hidden bg-slate-100">
+              <div className="overflow-hidden bg-slate-100">
                 {church.crunchMedias?.[0]?.media.url ? (
                   <Image
                     src={church.crunchMedias[0].media.url}

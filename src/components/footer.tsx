@@ -34,7 +34,8 @@ export default function Footer() {
           <nav className="flex flex-col gap-2 text-sm">
             <Link href="/">Início</Link>
             <Link href="/noticias">Notícias</Link>
-            <Link href="/igrejas">Igrejas</Link>
+            <Link href="/igrejas">Comunidades</Link>
+            <Link href="/historia">História da Paróquia</Link>
             <Link href="/missas">Missas</Link>
             <Link href="/pastorais">Pastorais</Link>
             <Link href="/prestacao-contas">Prestação de Contas</Link>

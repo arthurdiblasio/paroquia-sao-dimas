@@ -70,7 +70,7 @@ export default function ResetPasswordPage() {
       <header className="bg-primary text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
           <Link href="/" className="flex items-center gap-3">
-            <Image src="/logo.png" alt="Paróquia São Dimas" className="h-12 w-12" />
+            <Image src="/logo.png" alt="Paróquia São Dimas" width={48} height={48} className="h-12 w-12" />
             <div>
               <p className="text-xs uppercase tracking-[0.24em] text-secondary">Área Administrativa</p>
               <h1 className="text-xl font-semibold">Redefinir senha</h1>

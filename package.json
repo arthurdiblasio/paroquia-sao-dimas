@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "seed": "tsx prisma/seed.ts",
+    "seed:padres": "tsx prisma/seed-priest-biographies.ts",
     "postinstall": "prisma generate",
     "lint": "eslint"
   },
