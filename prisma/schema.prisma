@@ -204,6 +204,14 @@ model ParishLibraryDocument {
   updatedAt DateTime @updatedAt
 }
 
+model HomeBanner {
+  id        String   @id @default(uuid())
+  imageUrl  String
+  position  Int      @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 //////////////////////////////////////////////////////
 // MINISTRIES (PASTORAIS)
 //////////////////////////////////////////////////////

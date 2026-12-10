@@ -5,6 +5,7 @@ import { ChevronRight, Clock3, Cross } from "lucide-react"
 import { DailyLiturgySection } from "@/components/site/daily-liturgy-section"
 import { getDailyLiturgy } from "@/lib/daily-liturgy"
 import { fetchInternalApi } from "@/lib/internal-api"
+import { HomeBannerCarousel } from "@/components/site/home-banner-carousel"
 
 type Category = {
   name: string
@@ -55,6 +56,8 @@ type HomilyItem = {
   date: string
 }
 
+type HomeBanner = { id: string; imageUrl: string; position: number }
+
 function stripHtml(value: string) {
   return value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
 }
@@ -91,12 +94,13 @@ function getDayLabel(dayOfWeek: number) {
 }
 
 export async function HomePage() {
-  const [allChurches, allMinistries, news, homilies, dailyLiturgy] = await Promise.all([
+  const [allChurches, allMinistries, news, homilies, dailyLiturgy, banners] = await Promise.all([
     fetchInternalApi<ChurchItem[]>("/api/churches"),
     fetchInternalApi<MinistryItem[]>("/api/ministries"),
     fetchInternalApi<NewsItem[]>("/api/news?published=true&take=3"),
     fetchInternalApi<HomilyItem[]>("/api/homilies?published=true&take=3"),
     getDailyLiturgy(),
+    fetchInternalApi<HomeBanner[]>("/api/home-banners"),
   ])
   const mainChurch = allChurches.find((church) => church.isMainChurch) ?? null
   const churches = allChurches.slice(0, 3)
@@ -181,6 +185,12 @@ export async function HomePage() {
 
         </div>
       </section>
+
+      {banners.length > 0 && (
+        <div className="pt-8 lg:pt-10">
+          <HomeBannerCarousel banners={banners} />
+        </div>
+      )}
 
       <section className="mx-auto max-w-[1240px] px-6 py-16 lg:px-10">
         <div className="mb-8 flex items-end justify-between gap-6">

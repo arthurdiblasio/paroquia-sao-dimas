@@ -13,6 +13,7 @@ import {
   LogOut,
   History,
   BookMarked,
+  Images,
 } from "lucide-react"
 
 const menu = [
@@ -25,6 +26,7 @@ const menu = [
   { name: "Comunidades", href: "/admin/igrejas", icon: Church },
   { name: "História da Paróquia", href: "/admin/historia", icon: History },
   { name: "Biblioteca", href: "/admin/biblioteca", icon: BookMarked },
+  { name: "Banners", href: "/admin/banners", icon: Images },
   { name: "Agendamentos", href: "/admin/agendamentos", icon: Calendar },
   { name: "Usuários", href: "/admin/usuarios", icon: Users },
 ]
