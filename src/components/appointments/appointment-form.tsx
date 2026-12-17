@@ -249,6 +249,7 @@ export function AppointmentForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false)
+  const [submittedType, setSubmittedType] = useState<AppointmentType>("BATISMO")
 
   const selectedType = useMemo(
     () => typeOptions.find((option) => option.value === type),
@@ -494,6 +495,7 @@ export function AppointmentForm() {
         godfatherName: "",
         godmotherName: "",
       })
+      setSubmittedType(type)
       setIsSuccessModalOpen(true)
     } catch (error) {
       setErrorMessage(
@@ -900,14 +902,27 @@ export function AppointmentForm() {
           </div>
 
           <h3 className="mt-5 text-2xl font-semibold text-gray-900">
-            Solicitacao enviada
+            {submittedType === "CASAMENTO"
+              ? "Pré-agendamento recebido"
+              : "Solicitação enviada"}
           </h3>
 
-          <p className="mt-3 text-sm leading-6 text-gray-600">
-            {type === "CASAMENTO"
-              ? "Recebemos seu pré-agendamento. A data somente será confirmada pela secretaria paroquial após o contato de confirmação e o pagamento da taxa."
-              : "Recebemos sua solicitação. Em breve a paróquia entrará em contato para confirmar o agendamento."}
-          </p>
+          {submittedType === "CASAMENTO" ? (
+            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-left text-sm leading-6 text-amber-950">
+              <p className="font-semibold">A data ainda não está confirmada.</p>
+              <p className="mt-2">
+                Este pedido é um pré-agendamento. A secretaria paroquial entrará
+                em contato para confirmar a disponibilidade da data. A confirmação
+                do casamento será feita após o retorno da secretaria e o pagamento
+                da taxa.
+              </p>
+            </div>
+          ) : (
+            <p className="mt-3 text-sm leading-6 text-gray-600">
+              Recebemos sua solicitação. Em breve a paróquia entrará em contato
+              para confirmar o agendamento.
+            </p>
+          )}
 
           <div className="mt-6 flex justify-center">
             <Button type="button" onClick={() => setIsSuccessModalOpen(false)}>
