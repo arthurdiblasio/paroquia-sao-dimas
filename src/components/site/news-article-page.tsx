@@ -13,9 +13,6 @@ type NewsItem = {
   imageUrl: string | null
   publishedAt: string | null
   createdAt: string
-  category: {
-    name: string
-  } | null
 }
 
 type NewsArticleResponse = {

@@ -13,9 +13,6 @@ type News = {
   title: string
   published: boolean
   createdAt: string
-  category?: {
-    name: string
-  }
 }
 
 export default function NoticiasPage() {
@@ -138,7 +135,6 @@ export default function NoticiasPage() {
         <thead className="bg-gray-50 text-gray-500">
           <tr>
             <th className="p-4 text-left">Título</th>
-            <th className="p-4 text-left">Categoria</th>
             <th className="p-4 text-left">Status</th>
             <th className="p-4 text-left">Data</th>
             <th className="p-4 text-right"></th>
@@ -158,9 +154,6 @@ export default function NoticiasPage() {
                 {item.title}
               </td>
 
-              <td className="p-4 text-gray-600">
-                {item.category?.name ?? "-"}
-              </td>
 
               <td className="p-4">
                 <Select

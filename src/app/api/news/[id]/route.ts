@@ -10,7 +10,6 @@ type UpdateNewsBody = {
   subtitle?: string | null;
   slug: string;
   content: string;
-  categoryId: string;
   status?: string;
   coverImage?: string | null;
   images?: string[];
@@ -45,7 +44,6 @@ export async function GET(_req: Request, { params }: Props) {
   const news = await prisma.news.findUnique({
     where: { id },
     include: {
-      category: true,
       media: {
         include: {
           media: true,
@@ -68,7 +66,6 @@ export async function PUT(req: Request, { params }: Props) {
     const title = normalizeString(body.title);
     const subtitle = normalizeString(body.subtitle);
     const content = normalizeString(body.content);
-    const categoryId = normalizeString(body.categoryId);
     const status = normalizePublicationStatus(body.status);
     const currentNews = await prisma.news.findUnique({
       where: { id },
@@ -98,24 +95,6 @@ export async function PUT(req: Request, { params }: Props) {
       );
     }
 
-    if (!categoryId) {
-      return Response.json(
-        { error: "Selecione uma categoria para a noticia." },
-        { status: 400 },
-      );
-    }
-
-    const categoryExists = await prisma.newsCategory.findUnique({
-      where: { id: categoryId },
-      select: { id: true },
-    });
-
-    if (!categoryExists) {
-      return Response.json(
-        { error: "Categoria da noticia invalida." },
-        { status: 400 },
-      );
-    }
 
     const imageUrls = getUniqueImageUrls(body.coverImage, body.images);
     const mediaIds = currentNews.media.map((item) => item.mediaId);
@@ -143,7 +122,6 @@ export async function PUT(req: Request, { params }: Props) {
           slug: body.slug,
           content,
           imageUrl: normalizeString(body.coverImage),
-          categoryId,
           ...getPublishedStateFromStatus(status),
           media:
             imageUrls.length > 0
@@ -161,7 +139,6 @@ export async function PUT(req: Request, { params }: Props) {
               : undefined,
         },
         include: {
-          category: true,
           media: {
             include: {
               media: true,

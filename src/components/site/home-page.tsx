@@ -7,10 +7,6 @@ import { getDailyLiturgy } from "@/lib/daily-liturgy"
 import { fetchInternalApi } from "@/lib/internal-api"
 import { HomeBannerCarousel } from "@/components/site/home-banner-carousel"
 
-type Category = {
-  name: string
-}
-
 type ChurchItem = {
   id: string
   name: string
@@ -44,7 +40,6 @@ type NewsItem = {
   slug: string
   content: string
   imageUrl: string | null
-  category: Category | null
 }
 
 type HomilyItem = {
@@ -312,9 +307,6 @@ export async function HomePage() {
                 </div>
 
                 <div className="relative flex h-[420px] flex-col justify-end p-6">
-                  <div className="inline-flex rounded-full bg-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-white/90 backdrop-blur-sm">
-                    {item.category?.name ?? "Paróquia"}
-                  </div>
                   {item.subtitle && (
                     <p className="mt-6 text-sm uppercase tracking-[0.18em] text-white/80">
                       {item.subtitle}

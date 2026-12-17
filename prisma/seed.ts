@@ -13,18 +13,7 @@ async function main() {
     },
   });
 
-  // console.log("Admin criado com sucesso");
-
-  // await prisma.newsCategory.createMany({
-  //   data: [
-  //     { name: "Avisos", slug: "avisos" },
-  //     { name: "Eventos", slug: "eventos" },
-  //     { name: "Festas", slug: "festas" },
-  //     { name: "Comunicados", slug: "comunicados" },
-  //   ],
-  // });
-
-  console.log("Categorias de notícias criadas com sucesso");
+  console.log("Usuário de comunicação criado com sucesso");
 }
 
 main()

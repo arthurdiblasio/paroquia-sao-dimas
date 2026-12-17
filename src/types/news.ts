@@ -5,8 +5,4 @@ export type News = {
   content: string;
   published: boolean;
   createdAt: string;
-  category?: {
-    id: string;
-    name: string;
-  };
 };

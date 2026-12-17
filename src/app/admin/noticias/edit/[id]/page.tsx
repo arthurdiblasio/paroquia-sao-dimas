@@ -9,7 +9,6 @@ type NewsItem = {
   title: string
   subtitle: string | null
   content: string
-  categoryId: string
   imageUrl: string | null
   published: boolean
 }
@@ -37,7 +36,6 @@ export default async function EditNewsPage({ params }: Props) {
         title: news.title,
         subtitle: news.subtitle ?? "",
         content: news.content,
-        categoryId: news.categoryId,
         coverImage: news.imageUrl ?? null,
         status: getPublicationStatusFromPublished(news.published),
       }}

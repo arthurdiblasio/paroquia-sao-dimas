@@ -1,0 +1,5 @@
+ALTER TABLE "News" DROP CONSTRAINT IF EXISTS "News_categoryId_fkey";
+
+ALTER TABLE "News" DROP COLUMN IF EXISTS "categoryId";
+
+DROP TABLE IF EXISTS "NewsCategory";

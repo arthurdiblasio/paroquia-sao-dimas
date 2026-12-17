@@ -14,9 +14,6 @@ export async function GET(_req: Request, { params }: Props) {
       slug,
       published: true,
     },
-    include: {
-      category: true,
-    },
   })
 
   if (!article) {
@@ -29,9 +26,6 @@ export async function GET(_req: Request, { params }: Props) {
       id: {
         not: article.id,
       },
-    },
-    include: {
-      category: true,
     },
     orderBy: {
       publishedAt: "desc",

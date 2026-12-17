@@ -1,6 +1,6 @@
 "use client"
 
-import { SetStateAction, useEffect, useState } from "react"
+import { SetStateAction, useState } from "react"
 import { useRouter } from "next/navigation"
 import dynamic from "next/dynamic"
 
@@ -10,7 +10,6 @@ import { ImageUpload } from "@/components/ui/image-upload"
 import { Input } from "@/components/ui/input"
 import { Modal } from "@/components/ui/modal"
 import { Select } from "@/components/ui/select"
-import { NewsCategory } from "@/types/news-category"
 import { PublicationStatus } from "@/lib/publication-status"
 
 const Editor = dynamic(
@@ -22,7 +21,6 @@ type NewsFormValues = {
   title: string
   subtitle: string
   content: string
-  categoryId: string
   coverImage: string | null
   status: PublicationStatus
 }
@@ -37,7 +35,6 @@ const defaultValues: NewsFormValues = {
   title: "",
   subtitle: "",
   content: "",
-  categoryId: "",
   coverImage: null,
   status: "DRAFT",
 }
@@ -75,22 +72,15 @@ export function NewsForm({
   const [title, setTitle] = useState(initialValues.title)
   const [subtitle, setSubtitle] = useState(initialValues.subtitle)
   const [content, setContent] = useState(initialValues.content)
-  const [categoryId, setCategoryId] = useState(initialValues.categoryId)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [coverImage, setCoverImage] = useState<string | null>(initialValues.coverImage)
   const [status, setStatus] = useState<PublicationStatus>(initialValues.status)
   const [images, setImages] = useState<string[]>(
     () => extractImageUrlsFromContent(initialValues.content)
   )
-  const [categories, setCategories] = useState<NewsCategory[]>([])
   const [errorMessage, setErrorMessage] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  useEffect(() => {
-    fetch("/api/news-categories")
-      .then((res) => res.json())
-      .then(setCategories)
-  }, [])
 
   function handleCoverImageChange(action: SetStateAction<string[]>) {
     const nextImages = typeof action === "function"
@@ -120,7 +110,6 @@ export function NewsForm({
         subtitle,
         slug,
         content,
-        categoryId,
         status,
         coverImage,
         images: Array.from(new Set([...images, ...contentImages])),
@@ -177,19 +166,6 @@ export function NewsForm({
           }}
         />
 
-        <Select
-          value={categoryId}
-          onChange={(e) => setCategoryId(e.target.value)}
-          required
-        >
-          <option value="">Categoria</option>
-
-          {categories.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {cat.name}
-            </option>
-          ))}
-        </Select>
 
         <Select
           value={status}

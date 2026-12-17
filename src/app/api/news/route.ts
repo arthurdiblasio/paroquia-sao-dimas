@@ -11,7 +11,6 @@ type CreateNewsBody = {
   subtitle?: string | null;
   slug: string;
   content: string;
-  categoryId: string;
   status?: string;
   coverImage?: string | null;
   images?: string[];
@@ -43,7 +42,6 @@ export async function GET(req: Request) {
   const news = await prisma.news.findMany({
     where: published === "true" ? { published: true } : undefined,
     include: {
-      category: true,
       media: {
         include: {
           media: true,
@@ -72,7 +70,6 @@ export async function POST(req: Request) {
     const title = normalizeString(body.title);
     const subtitle = normalizeString(body.subtitle);
     const content = normalizeString(body.content);
-    const categoryId = normalizeString(body.categoryId);
     const status = normalizePublicationStatus(body.status);
 
     if (!createdById) {
@@ -96,24 +93,6 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!categoryId) {
-      return Response.json(
-        { error: "Selecione uma categoria para a noticia." },
-        { status: 400 },
-      );
-    }
-
-    const categoryExists = await prisma.newsCategory.findUnique({
-      where: { id: categoryId },
-      select: { id: true },
-    });
-
-    if (!categoryExists) {
-      return Response.json(
-        { error: "Categoria da noticia invalida." },
-        { status: 400 },
-      );
-    }
 
     const imageUrls = getUniqueImageUrls(body.coverImage, body.images);
 
@@ -124,7 +103,6 @@ export async function POST(req: Request) {
         slug: body.slug,
         content,
         imageUrl: normalizeString(body.coverImage),
-        categoryId,
         ...getPublishedStateFromStatus(status),
         createdById,
         media:
@@ -143,7 +121,6 @@ export async function POST(req: Request) {
             : undefined,
       },
       include: {
-        category: true,
         media: {
           include: {
             media: true,

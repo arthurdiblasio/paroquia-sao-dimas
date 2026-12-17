@@ -12,9 +12,6 @@ type NewsItem = {
   imageUrl: string | null
   publishedAt: string | null
   createdAt: string
-  category: {
-    name: string
-  } | null
 }
 
 function stripHtml(value: string) {
@@ -73,8 +70,6 @@ export async function NewsPage() {
               <div className="flex flex-col justify-between space-y-6 p-8 lg:p-10">
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.18em] text-slate-500">
-                    <span>{featuredNews.category?.name ?? "Paróquia"}</span>
-                    <span className="h-1 w-1 rounded-full bg-slate-300" />
                     <span>{formatDate(featuredNews.publishedAt ?? featuredNews.createdAt)}</span>
                   </div>
 
@@ -143,8 +138,6 @@ export async function NewsPage() {
 
                 <div className="space-y-4 p-6">
                   <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.18em] text-slate-500">
-                    <span>{item.category?.name ?? "Paróquia"}</span>
-                    <span className="h-1 w-1 rounded-full bg-slate-300" />
                     <span>{formatDate(item.publishedAt ?? item.createdAt)}</span>
                   </div>
 
