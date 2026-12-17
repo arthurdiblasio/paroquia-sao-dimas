@@ -22,6 +22,7 @@ type PriestFormValues = {
 
 type Props = {
   mode: "create" | "edit"
+  priestId?: string
   initialValues?: PriestFormValues
 }
 
@@ -95,7 +96,7 @@ function validatePriest(values: PriestFormValues) {
   return null
 }
 
-export function PriestForm({ mode, initialValues = defaultValues }: Props) {
+export function PriestForm({ mode, priestId, initialValues = defaultValues }: Props) {
   const router = useRouter()
   const [values, setValues] = useState(initialValues)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -128,8 +129,8 @@ export function PriestForm({ mode, initialValues = defaultValues }: Props) {
     setErrorMessage("")
 
     try {
-      const response = await fetch("/api/padres", {
-        method: "POST",
+      const response = await fetch(mode === "edit" && priestId ? `/api/padres/${priestId}` : "/api/padres", {
+        method: mode === "edit" ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: values.name.trim(),

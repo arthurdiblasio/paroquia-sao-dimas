@@ -1,3 +1,6 @@
+import Link from "next/link"
+import { Pencil } from "lucide-react"
+
 import { Table } from "@/components/ui/table"
 
 type PriestRow = {
@@ -38,6 +41,7 @@ export function PriestsTable({ priests }: Props) {
           <th className="p-4 text-left">Cidade</th>
           <th className="p-4 text-left">Período</th>
           <th className="p-4 text-left">Falecimento</th>
+          <th className="p-4 text-right">Ações</th>
         </tr>
       </thead>
 
@@ -76,12 +80,24 @@ export function PriestsTable({ priests }: Props) {
             <td className="p-4 text-gray-600">
               {priest.deathDate ? formatDate(priest.deathDate) : "—"}
             </td>
+            <td className="p-4">
+              <div className="flex justify-end">
+                <Link
+                  href={`/admin/padres/edit/${priest.id}`}
+                  className="rounded-md p-2 text-[#092070] transition hover:bg-[#092070]/10"
+                  aria-label={`Editar ${priest.name}`}
+                  title="Editar"
+                >
+                  <Pencil size={16} />
+                </Link>
+              </div>
+            </td>
           </tr>
         ))}
 
         {priests.length === 0 && (
           <tr>
-            <td colSpan={5} className="p-6 text-center text-gray-400">
+            <td colSpan={6} className="p-6 text-center text-gray-400">
               Nenhum pároco cadastrado ainda.
             </td>
           </tr>
