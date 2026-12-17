@@ -112,6 +112,7 @@ export function ParishCalendar() {
 
   return (
     <section
+      id="parish-calendar"
       aria-labelledby="parish-calendar-title"
       className="bg-[#f8fafc] px-6 py-16 lg:px-10"
     >

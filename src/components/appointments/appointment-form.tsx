@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useMemo, useState } from "react"
 import { CalendarDays, CheckCircle2, FileText, HeartHandshake } from "lucide-react"
 
@@ -67,7 +68,7 @@ const typeOptions: TypeOption[] = [
   {
     value: "CASAMENTO",
     title: "Casamento",
-    description: "Envie a documentacao exigida para a paroquia iniciar a conferencia do processo.",
+    description: "Pré-agendamento sujeito à confirmação da secretaria paroquial e ao pagamento da taxa.",
   },
 ]
 
@@ -145,6 +146,18 @@ const baptismDocumentFields: DocumentField[] = [
     key: "identidade_madrinha_batismo",
     label: "Identidade da madrinha",
     helper: "Envie um unico arquivo em PDF, DOC ou DOCX.",
+    required: true,
+  },
+  {
+    key: "crisma_padrinho_batismo",
+    label: "Documento de crisma do padrinho",
+    helper: "Envie o documento de crisma do padrinho em PDF, imagem ou outro formato aceito.",
+    required: true,
+  },
+  {
+    key: "crisma_madrinha_batismo",
+    label: "Documento de crisma da madrinha",
+    helper: "Envie o documento de crisma da madrinha em PDF, imagem ou outro formato aceito.",
     required: true,
   },
   {
@@ -568,8 +581,27 @@ export function AppointmentForm() {
 
             <div className="flex items-start gap-3">
               <CalendarDays size={18} className="mt-1 text-[#092070]" />
-              <p>A data de preferencia precisa ser maior que a data de hoje.</p>
+              <p>
+                A data de preferência precisa ser posterior à data de hoje. Consulte o{" "}
+                <Link
+                  href="/#parish-calendar"
+                  className="font-semibold text-[#092070] underline underline-offset-2"
+                >
+                  calendário paroquial
+                </Link>{" "}
+                para verificar se já existe algum evento marcado no dia pretendido.
+              </p>
             </div>
+
+            {type === "CASAMENTO" && (
+              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+                <p className="font-semibold">Pré-agendamento de casamento</p>
+                <p className="mt-1">
+                  Esta solicitação não garante a reserva da data. A confirmação dependerá do
+                  retorno da secretaria paroquial e do pagamento da taxa correspondente.
+                </p>
+              </div>
+            )}
           </div>
         </Card>
       </div>
@@ -635,7 +667,7 @@ export function AppointmentForm() {
 
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700">
-                Data de preferencia
+                Data de preferência
               </label>
               <Input
                 type="date"
@@ -643,6 +675,12 @@ export function AppointmentForm() {
                 onChange={(e) => setPreferredDate(e.target.value)}
                 min={minimumPreferredDate}
               />
+              {type === "CASAMENTO" && (
+                <p className="text-xs leading-5 text-amber-800">
+                  Pré-agendamento: a secretaria confirmará a data pelo contato informado
+                  após o pagamento da taxa.
+                </p>
+              )}
             </div>
           </div>
 
@@ -866,8 +904,9 @@ export function AppointmentForm() {
           </h3>
 
           <p className="mt-3 text-sm leading-6 text-gray-600">
-            Recebemos sua solicitacao. Em breve a paroquia vai entrar em contato
-            com voce para confirmar o agendamento.
+            {type === "CASAMENTO"
+              ? "Recebemos seu pré-agendamento. A data somente será confirmada pela secretaria paroquial após o contato de confirmação e o pagamento da taxa."
+              : "Recebemos sua solicitação. Em breve a paróquia entrará em contato para confirmar o agendamento."}
           </p>
 
           <div className="mt-6 flex justify-center">

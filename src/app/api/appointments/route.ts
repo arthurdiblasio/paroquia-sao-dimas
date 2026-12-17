@@ -7,7 +7,10 @@ const requiredDocumentsByType = {
   BATISMO: [
     "certidao_crianca",
     "comprovante_endereco",
-    "identidade_padrinhos_batismo",
+    "identidade_padrinho_batismo",
+    "identidade_madrinha_batismo",
+    "crisma_padrinho_batismo",
+    "crisma_madrinha_batismo",
   ],
   CASAMENTO: [
     "certidao_batismo_noivo",
