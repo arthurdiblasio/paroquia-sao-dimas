@@ -53,20 +53,16 @@ export async function NewsArticlePage({ slug }: Props) {
           Voltar para notícias
         </Link>
         <article className="overflow-hidden  bg-white ">
-          <div className="relative min-h-75 bg-slate-200  sm:min-h-105">
+          <div className="relative mx-auto aspect-video max-h-[480px] w-full max-w-[960px] bg-slate-200">
             {article.imageUrl ? (
               <Image
                 src={article.imageUrl}
                 alt={article.title}
                 fill
 
-                sizes="100vw"
+                sizes="(max-width: 1024px) 100vw, 960px"
                 className="object-cover"
                 priority
-                style={{
-                  borderRadius: "1rem",
-                  objectFit: "cover"
-                }}
               />
             ) : (
               <div className="flex h-full items-center justify-center bg-[linear-gradient(135deg,#092070,#1d4ed8)] px-8 text-center text-sm font-semibold uppercase tracking-[0.2em] text-white/70">

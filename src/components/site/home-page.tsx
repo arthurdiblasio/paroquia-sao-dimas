@@ -290,32 +290,32 @@ export async function HomePage() {
               <Link
                 key={item.id}
                 href={`/noticias/${item.slug}`}
-                className="group relative overflow-hidden rounded-[1.75rem] shadow-[0_24px_60px_-32px_rgba(15,23,42,0.35)] ring-1 ring-slate-200/70 transition hover:-translate-y-1 hover:shadow-[0_28px_70px_-34px_rgba(15,23,42,0.38)]"
+                className="group overflow-hidden rounded-[1.75rem] bg-white shadow-[0_24px_60px_-32px_rgba(15,23,42,0.35)] ring-1 ring-slate-200/70 transition hover:-translate-y-1 hover:shadow-[0_28px_70px_-34px_rgba(15,23,42,0.38)]"
               >
-                <div className="absolute inset-0">
+                <div className="relative aspect-video bg-slate-200">
                   {item.imageUrl ? (
                     <Image
                       src={item.imageUrl}
                       alt={item.title}
                       fill
+                      sizes="(max-width: 1024px) 100vw, 33vw"
                       className="object-cover"
                     />
                   ) : (
                     <div className="h-full w-full bg-[linear-gradient(135deg,#092070,#1d4ed8)]" />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
                 </div>
 
-                <div className="relative flex h-[420px] flex-col justify-end p-6">
+                <div className="flex min-h-[200px] flex-col p-6">
                   {item.subtitle && (
-                    <p className="mt-6 text-sm uppercase tracking-[0.18em] text-white/80">
+                    <p className="text-sm uppercase tracking-[0.18em] text-slate-500">
                       {item.subtitle}
                     </p>
                   )}
-                  <h3 className="mt-3 text-3xl font-semibold text-white drop-shadow-lg">
+                  <h3 className="mt-3 text-2xl font-semibold text-slate-900">
                     {item.title}
                   </h3>
-                  <p className="mt-4 max-w-xl text-sm leading-6 text-white/75">
+                  <p className="mt-4 text-sm leading-6 text-slate-600">
                     {truncate(stripHtml(item.content), 120)}
                   </p>
                 </div>
@@ -681,4 +681,3 @@ export async function HomePage() {
     </div>
   )
 }
-

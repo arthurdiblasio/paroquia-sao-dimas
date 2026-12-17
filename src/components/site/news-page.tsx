@@ -51,7 +51,7 @@ export async function NewsPage() {
             className="block overflow-hidden ring-1 ring-slate-200/70 transition hover:-translate-y-1 hover:shadow-[0_28px_70px_-34px_rgba(15,23,42,0.38)]"
           >
             <div className="grid lg:grid-cols-[1.1fr_0.9fr]">
-              <div className="relative min-h-[320px] bg-slate-200">
+              <div className="relative aspect-video self-start bg-slate-200">
                 {featuredNews.imageUrl ? (
                   <Image
                     src={featuredNews.imageUrl}
@@ -120,14 +120,14 @@ export async function NewsPage() {
                 href={`/noticias/${item.slug}`}
                 className="block overflow-hidden rounded-[1.75rem] bg-white shadow-[0_24px_60px_-32px_rgba(15,23,42,0.28)] ring-1 ring-slate-200/70 transition hover:-translate-y-1 hover:shadow-[0_28px_70px_-34px_rgba(15,23,42,0.38)]"
               >
-                <div className="h-56 bg-slate-100">
+                <div className="relative aspect-video bg-slate-100">
                   {item.imageUrl ? (
                     <Image
                       src={item.imageUrl}
                       alt={item.title}
-                      width={720}
-                      height={420}
-                      className="h-full w-full object-cover"
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                      className="object-cover"
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center bg-[linear-gradient(135deg,#e6ecff,#c6d3ff)] px-6 text-center text-sm font-semibold uppercase tracking-[0.18em] text-[#092070]/70">

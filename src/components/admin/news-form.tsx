@@ -139,6 +139,11 @@ export function NewsForm({
           Capa da Noticia
         </h4>
 
+        <p className="-mt-6 text-center text-sm text-gray-500">
+          Recomendado: 1200 × 675 px (proporção 16:9). A imagem será ajustada
+          automaticamente nos destaques e nas capas das notícias.
+        </p>
+
         <ImageUpload
           images={coverImage ? [coverImage] : []}
           multiple={false}

@@ -16,12 +16,14 @@ export function NewsPreview({
   return (
     <article className="mx-auto max-w-4xl py-2">
       {coverImage && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={coverImage}
-          alt=""
-          className="mb-6 w-full rounded-xl"
-        />
+        <div className="relative mb-6 aspect-video max-h-[480px] overflow-hidden rounded-xl bg-gray-100">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={coverImage}
+            alt={title ? `Capa: ${title}` : "Capa da notícia"}
+            className="h-full w-full object-cover"
+          />
+        </div>
       )}
 
       <h1 className="mb-3 text-4xl font-bold text-gray-900">
