@@ -179,6 +179,64 @@
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "build"
+		},
+		{
+			"label": "Inspect runtime news schema",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"--import",
+				"tsx",
+				"C:/Users/arthu/.copilot/session-state/1b4e6cf7-5d95-4344-b4c3-d6508fc6b8c3/files/inspect-news-schema.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check news database columns",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"tsx",
+				"inspect-news-schema.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check Neon migration history",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"tsx",
+				"inspect-news-schema.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Deploy pending schema migration",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"prisma",
+				"migrate",
+				"deploy"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verify Neon news creation",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"tsx",
+				"inspect-news-schema.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
 		}
 	]
 }
