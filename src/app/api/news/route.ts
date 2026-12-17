@@ -131,6 +131,8 @@ export async function POST(req: Request) {
 
     return Response.json(news);
   } catch (error) {
+    console.error("Erro ao criar notícia:", error);
+
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2002") {
         return Response.json(

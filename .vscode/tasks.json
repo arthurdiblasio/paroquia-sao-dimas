@@ -86,6 +86,75 @@
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "build"
+		},
+		{
+			"label": "Diagnose news database error",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"tsx",
+				"-e",
+				"import { prisma } from './lib/prisma.ts'; const user=await prisma.user.findFirst(); console.log({user:!!user,newsCount:await prisma.news.count()}); await prisma.$disconnect();"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check database news setup",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"tsx",
+				"C:/Users/arthu/.copilot/session-state/1b4e6cf7-5d95-4344-b4c3-d6508fc6b8c3/files/diagnose-news.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check database news setup 2",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"tsx",
+				"C:/Users/arthu/.copilot/session-state/1b4e6cf7-5d95-4344-b4c3-d6508fc6b8c3/files/diagnose-news.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Test direct news create",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"tsx",
+				"C:/Users/arthu/.copilot/session-state/1b4e6cf7-5d95-4344-b4c3-d6508fc6b8c3/files/diagnose-news.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start Next development server",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"dev"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Restart Next development server",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"dev"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
 		}
 	]
 }

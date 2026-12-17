@@ -150,6 +150,8 @@ export async function PUT(req: Request, { params }: Props) {
 
     return Response.json(news);
   } catch (error) {
+    console.error("Erro ao atualizar notícia:", error);
+
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2002") {
         return Response.json(
