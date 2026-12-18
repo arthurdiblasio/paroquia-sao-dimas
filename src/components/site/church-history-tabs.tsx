@@ -61,12 +61,10 @@ export function ChurchHistoryTabs({ events, aboutContent }: Props) {
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary/65">
                 Paróquia São Dimas
               </p>
-              <h2 className="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">
-                Uma comunidade de fé
-              </h2>
-              <p className="mt-6 whitespace-pre-line text-base leading-8 text-slate-600">
-                {aboutContent}
-              </p>
+              <div
+                className="prose prose-slate mt-6 max-w-none prose-headings:text-slate-900 prose-p:leading-8 prose-a:text-primary prose-strong:text-slate-900"
+                dangerouslySetInnerHTML={{ __html: aboutContent }}
+              />
             </div>
           ) : (
             <div className="mx-auto max-w-xl py-8 text-center">

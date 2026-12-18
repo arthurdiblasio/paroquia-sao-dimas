@@ -2,11 +2,17 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import { BookOpen, Clock3, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 
 import { ImageUpload } from "@/components/ui/image-upload";
 import { Input } from "@/components/ui/input";
 import type { ChurchHistoryEventItem } from "@/lib/church-history-types";
+
+const Editor = dynamic(
+  () => import("@/components/ui/editor").then((module) => module.Editor),
+  { ssr: false },
+);
 
 type Props = {
   events: ChurchHistoryEventItem[];
@@ -29,6 +35,21 @@ function emptyForm(): FormValues {
   };
 }
 
+function prepareEditorContent(content: string) {
+  const trimmedContent = content.trim();
+  if (!trimmedContent || /<\/?[a-z][\s\S]*>/i.test(trimmedContent)) {
+    return trimmedContent;
+  }
+
+  return trimmedContent
+    .split(/\n{2,}/)
+    .map((paragraph) => `<p>${paragraph
+      .split("\n")
+      .map((line) => line.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"))
+      .join("<br>")}</p>`)
+    .join("");
+}
+
 async function getErrorMessage(response: Response) {
   const data = await response.json().catch(() => null);
   return data?.error ?? "Não foi possível salvar o acontecimento.";
@@ -39,7 +60,7 @@ export function ChurchHistoryManager({ events: initialEvents, aboutContent: init
   const [events, setEvents] = useState(initialEvents);
   const [activeTab, setActiveTab] = useState<"timeline" | "about">("timeline");
   const [form, setForm] = useState<FormValues>(emptyForm);
-  const [aboutContent, setAboutContent] = useState(initialAboutContent);
+  const [aboutContent, setAboutContent] = useState(() => prepareEditorContent(initialAboutContent));
   const [isSavingAbout, setIsSavingAbout] = useState(false);
   const [aboutError, setAboutError] = useState("");
   const [aboutSaved, setAboutSaved] = useState(false);
@@ -225,23 +246,19 @@ export function ChurchHistoryManager({ events: initialEvents, aboutContent: init
               Escreva uma apresentação breve da paróquia. O texto será exibido na aba “Sobre a paróquia” do site.
             </p>
           </div>
-          <label className="block">
+          <div>
             <span className="mb-2 block text-sm font-medium text-gray-700">Apresentação</span>
-            <textarea
-              rows={10}
-              maxLength={20000}
-              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm leading-7 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/15"
-              placeholder="Conte resumidamente como a paróquia surgiu, sua missão e a caminhada da comunidade..."
+            <Editor
               value={aboutContent}
-              onChange={(event) => {
-                setAboutContent(event.target.value);
+              onChange={(value) => {
+                setAboutContent(value);
                 setAboutSaved(false);
               }}
             />
-            <span className="mt-1 block text-right text-xs text-gray-400">
-              {aboutContent.length}/20.000 caracteres
-            </span>
-          </label>
+            <p className="mt-2 text-xs text-gray-500">
+              Use H2 para títulos, H3 para subtítulos e os botões de formatação para destacar o texto.
+            </p>
+          </div>
 
           {aboutError && (
             <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

@@ -138,6 +138,10 @@ export function Editor({ value, onChange }: Props) {
           H2
         </ToolbarButton>
 
+        <ToolbarButton onClick={() => { editor.chain().focus().toggleHeading({ level: 3 }).run() }}>
+          H3
+        </ToolbarButton>
+
         <ToolbarButton onClick={() => { editor.chain().focus().toggleBold().run() }}>
           <b>B</b>
         </ToolbarButton>
